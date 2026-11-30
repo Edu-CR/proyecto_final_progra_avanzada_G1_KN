@@ -42,7 +42,10 @@ namespace ProyectoFinalBioquimia_G1.Controllers
             int? idEmpresaSeleccionada = null,
             IEnumerable<int> idsPrototiposSeleccionados = null)
         {
+            // RF-14: las empresas desactivadas (eliminación lógica) no se pueden asociar,
+            // salvo la que ya está seleccionada para no perderla al editar.
             var empresas = db.TB_Empresa
+                .Where(e => e.Estado || e.IdEmpresa == idEmpresaSeleccionada)
                 .OrderBy(e => e.NombreEmpresa)
                 .ToList();
 
@@ -147,6 +150,16 @@ namespace ProyectoFinalBioquimia_G1.Controllers
                     if (empresa == null)
                     {
                         return HttpNotFound();
+                    }
+
+                    if (!empresa.Estado)
+                    {
+                        TempData["Error"] =
+                            "La empresa seleccionada está desactivada y no se puede asociar.";
+
+                        CargarListas(db);
+
+                        return View();
                     }
 
                     if (idsPrototipos == null || idsPrototipos.Length == 0)

@@ -1,0 +1,48 @@
+@model ProyectoFinalBioquimia_G1.EF.TB_TipoPrueba
+@{
+    string minimoTexto = ViewBag.ValorMinimoTexto as string ?? "";
+    string maximoTexto = ViewBag.ValorMaximoTexto as string ?? "";
+}
+
+@Html.AntiForgeryToken()
+@Html.HiddenFor(m => m.IdTipoPrueba)
+
+<div class="mb-3">
+    @Html.LabelFor(m => m.NombreTipoPrueba, "Nombre del tipo de prueba", new { @class = "form-label" })
+    @Html.TextBoxFor(m => m.NombreTipoPrueba, new { @class = "form-control", maxlength = "100", placeholder = "Ejemplo: pH" })
+    @Html.ValidationMessageFor(m => m.NombreTipoPrueba, "", new { @class = "text-danger small" })
+</div>
+
+<div class="mb-3">
+    @Html.LabelFor(m => m.Unidad, "Unidad de medida", new { @class = "form-label" })
+    @Html.TextBoxFor(m => m.Unidad, new { @class = "form-control", maxlength = "20", list = "listaUnidades", placeholder = "Ejemplo: cP" })
+    <datalist id="listaUnidades">
+        <option value="pH"></option>
+        <option value="cP"></option>
+        <option value="g/mL"></option>
+        <option value="mL"></option>
+        <option value="%"></option>
+        <option value="días"></option>
+    </datalist>
+    @Html.ValidationMessageFor(m => m.Unidad, "", new { @class = "text-danger small" })
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label for="ValorMinimoTexto" class="form-label">Valor mínimo</label>
+        <input type="number" step="0.01" id="ValorMinimoTexto" name="ValorMinimoTexto"
+               class="form-control" value="@minimoTexto" />
+        @Html.ValidationMessage("ValorMinimoTexto", "", new { @class = "text-danger small" })
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="ValorMaximoTexto" class="form-label">Valor máximo</label>
+        <input type="number" step="0.01" id="ValorMaximoTexto" name="ValorMaximoTexto"
+               class="form-control" value="@maximoTexto" />
+        @Html.ValidationMessage("ValorMaximoTexto", "", new { @class = "text-danger small" })
+    </div>
+</div>
+
+<div class="form-check mb-3">
+    @Html.CheckBoxFor(m => m.Obligatoria, new { @class = "form-check-input" })
+    @Html.LabelFor(m => m.Obligatoria, "Prueba obligatoria antes de enviar a evaluación", new { @class = "form-check-label" })
+</div>

@@ -167,6 +167,7 @@
     <Compile Include="Controllers\HistoricoController.cs" />
     <Compile Include="Controllers\EmpresaController.cs" />
     <Compile Include="Controllers\IngredienteController.cs" />
+    <Compile Include="Controllers\TipoPruebaController.cs" />
     <Compile Include="Controllers\TramiteController.cs" />
     <Compile Include="Controllers\PrototipoController.cs" />
     <Compile Include="Controllers\UsuarioController.cs" />
@@ -303,6 +304,10 @@
     <Content Include="Views\Ingrediente\Crear.cshtml" />
     <Content Include="Views\Ingrediente\Editar.cshtml" />
     <Content Include="Views\Ingrediente\_FormularioIngrediente.cshtml" />
+    <Content Include="Views\TipoPrueba\Index.cshtml" />
+    <Content Include="Views\TipoPrueba\Crear.cshtml" />
+    <Content Include="Views\TipoPrueba\Editar.cshtml" />
+    <Content Include="Views\TipoPrueba\_FormularioTipoPrueba.cshtml" />
     <Content Include="Views\Empresa\Index.cshtml" />
     <Content Include="Views\Empresa\Crear.cshtml" />
     <Content Include="Views\Empresa\Editar.cshtml" />
