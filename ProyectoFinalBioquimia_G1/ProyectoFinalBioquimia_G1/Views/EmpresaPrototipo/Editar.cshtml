@@ -1,0 +1,79 @@
+﻿
+@model ProyectoFinalBioquimia_G1.EF.TB_Empresa
+
+@{
+    ViewBag.Title = "Editar relación empresa-prototipos";
+}
+
+<div class="app-content-header">
+    <div class="container-fluid">
+        <h3 class="mb-0">Editar relación empresa-prototipos</h3>
+    </div>
+</div>
+
+<div class="app-content">
+    <div class="container-fluid">
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" role="alert">
+                @TempData["Error"]
+            </div>
+        }
+
+        @if (!Model.Estado)
+        {
+            <div class="alert alert-warning" role="alert">
+                Esta empresa se encuentra inactiva.
+            </div>
+        }
+
+        <div class="card" style="max-width: 760px;">
+            <div class="card-body">
+
+                @using (Html.BeginForm("Editar", "EmpresaPrototipo", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    @Html.Hidden("id", Model.IdEmpresa)
+
+                    <div class="mb-3">
+                        <label class="form-label">Empresa</label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="@Model.NombreEmpresa"
+                               disabled />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="idsPrototipos" class="form-label">Prototipos asociados</label>
+
+                        @Html.ListBox(
+                                 "idsPrototipos",
+                                 (MultiSelectList)ViewBag.Prototipos,
+                                 new { @class = "form-select", size = "8" })
+
+                        <small class="text-secondary">
+                            Los prototipos seleccionados quedarán asociados a esta empresa.
+                            Puede seleccionar varios manteniendo presionada la tecla Ctrl.
+                            Para quitar una asociación, desmarque el prototipo.
+                        </small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Guardar cambios
+                        </button>
+
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+    </div>
+</div>

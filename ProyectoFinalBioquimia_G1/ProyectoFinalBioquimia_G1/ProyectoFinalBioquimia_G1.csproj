@@ -158,6 +158,7 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Controllers\EmpresaPrototipoController.cs" />
     <Compile Include="Controllers\ErrorController.cs" />
     <Compile Include="Controllers\GerenteController.cs" />
     <Compile Include="Controllers\PerfilController.cs" />
@@ -357,6 +358,9 @@
     <Content Include="Views\Prototipo\Index.cshtml" />
     <Content Include="Views\Gerente\Index.cshtml" />
     <Content Include="Views\Gerente\Detalle.cshtml" />
+    <Content Include="Views\EmpresaPrototipo\Index.cshtml" />
+    <Content Include="Views\EmpresaPrototipo\Crear.cshtml" />
+    <Content Include="Views\EmpresaPrototipo\Editar.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
