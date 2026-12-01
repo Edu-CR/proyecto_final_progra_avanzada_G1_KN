@@ -1,0 +1,443 @@
+﻿
+@model ProyectoFinalBioquimia_G1.ViewModels.RegistroRegulatorioModel
+
+@{
+    ViewBag.Title = "Detalle regulatorio";
+
+    var etiquetas = new[]
+    {
+        new { Nombre = "Nombre del producto", Cumple = Model.EtiquetaNombreProducto },
+        new { Nombre = "Ingredientes", Cumple = Model.EtiquetaIngredientes },
+        new { Nombre = "Advertencias", Cumple = Model.EtiquetaAdvertencias },
+        new { Nombre = "Instrucciones de uso", Cumple = Model.EtiquetaInstrucciones },
+        new { Nombre = "Contenido neto", Cumple = Model.EtiquetaContenidoNeto },
+        new { Nombre = "Número de lote", Cumple = Model.EtiquetaLote },
+        new { Nombre = "Fabricante", Cumple = Model.EtiquetaFabricante },
+        new { Nombre = "Fecha de vencimiento", Cumple = Model.EtiquetaFechaVencimiento }
+    };
+
+    int etiquetasCumplidas = etiquetas.Count(e => e.Cumple);
+    int porcentaje = etiquetasCumplidas * 100 / etiquetas.Length;
+
+    string claseEstado = "secondary";
+
+    if (Model.EstadoRegulatorio == "Vigente")
+    {
+        claseEstado = "success";
+    }
+    else if (Model.EstadoRegulatorio == "Por vencer")
+    {
+        claseEstado = "warning";
+    }
+    else if (Model.EstadoRegulatorio == "Vencido")
+    {
+        claseEstado = "danger";
+    }
+}
+
+<div class="container-fluid mt-4 px-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center mb-4 gap-2">
+
+        <div>
+            <h2>
+                <i class="bi bi-shield-check me-2"></i>
+                Detalle regulatorio
+            </h2>
+
+            <p class="text-muted mb-0">
+                Prototipo:
+                <strong>@Model.NombrePrototipo</strong>
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="@Url.Action("Index", "RegistroRegulatorio")"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Volver al listado
+
+            </a>
+
+            @if (Model.PuedeEditar)
+            {
+                <a href="@Url.Action("Editar",
+                            "RegistroRegulatorio",
+                            new { id = Model.IdPrototipo })"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-pencil-square me-1"></i>
+
+                    @(Model.TieneRegistro
+                        ? "Editar datos regulatorios"
+                        : "Registrar datos regulatorios")
+
+                </a>
+            }
+
+            @if (Model.TieneRegistro)
+            {
+                <a href="@Url.Action("ExportarPdf", "RegistroRegulatorio",
+                    new { id = Model.IdPrototipo })"
+                   class="btn btn-danger">
+
+                    <i class="bi bi-file-earmark-pdf me-1"></i>
+                        Exportar PDF
+                </a>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Mensajes -->
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Exito"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (TempData["Advertencia"] != null)
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @TempData["Advertencia"]
+        </div>
+    }
+
+    @if (!Model.TieneRegistro)
+    {
+        <div class="card">
+
+            <div class="card-body text-center py-5">
+
+                <i class="bi bi-file-earmark-x text-muted"
+                   style="font-size: 3rem;"></i>
+
+                <h4 class="mt-3">
+                    Sin datos regulatorios
+                </h4>
+
+                <p class="text-muted">
+                    Este prototipo todavía no tiene
+                    información regulatoria registrada.
+                </p>
+
+                @if (Model.PuedeEditar)
+                {
+                    <a href="@Url.Action("Editar",
+                                "RegistroRegulatorio",
+                                new { id = Model.IdPrototipo })"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Registrar datos regulatorios
+
+                    </a>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">
+                        No dispone de permisos para registrar
+                        o modificar estos datos.
+                    </p>
+                }
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <!-- Estado sanitario -->
+        <div class="alert alert-@claseEstado mb-4">
+
+            <h5>
+                <i class="bi bi-info-circle me-2"></i>
+                Estado del registro sanitario:
+                @Model.EstadoRegulatorio
+            </h5>
+
+            @if (Model.DiasRestantes.HasValue)
+            {
+                if (Model.DiasRestantes.Value < 0)
+                {
+                    <p class="mb-0">
+                        El registro sanitario venció hace
+                        <strong>
+                            @Math.Abs(Model.DiasRestantes.Value)
+                        </strong>
+                        día(s).
+                    </p>
+                }
+                else if (Model.DiasRestantes.Value == 0)
+                {
+                    <p class="mb-0">
+                        El registro sanitario vence hoy.
+                    </p>
+                }
+                else
+                {
+                    <p class="mb-0">
+                        Quedan
+                        <strong>@Model.DiasRestantes.Value</strong>
+                        día(s) de vigencia.
+                    </p>
+                }
+            }
+
+        </div>
+
+        <!-- Registro sanitario -->
+        <div class="card mb-4">
+
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-file-earmark-medical me-2"></i>
+                    Registro sanitario
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+                        <span class="text-muted">
+                            Número de registro sanitario
+                        </span>
+
+                        <h5 class="mt-1">
+                            @Model.NumeroRegistro
+                        </h5>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <span class="text-muted">
+                            Fecha de emisión
+                        </span>
+
+                        <h5 class="mt-1">
+                            @(Model.FechaEmision.HasValue
+                                ? Model.FechaEmision.Value.ToString("dd/MM/yyyy")
+                                : "Sin registrar")
+                        </h5>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <span class="text-muted">
+                            Fecha de vencimiento
+                        </span>
+
+                        <h5 class="mt-1">
+                            @(Model.FechaVencimiento.HasValue
+                                ? Model.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                                : "Sin registrar")
+                        </h5>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Checklist de etiquetado -->
+        <div class="card mb-4">
+
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-card-checklist me-2"></i>
+                    Checklist de etiquetado obligatorio
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <span>Elementos cumplidos</span>
+
+                    <strong>
+                        @etiquetasCumplidas de @etiquetas.Length
+                    </strong>
+
+                </div>
+
+                <div class="progress mb-4"
+                     style="height: 12px;">
+
+                    <div class="progress-bar bg-success"
+                         role="progressbar"
+                         aria-label="Cumplimiento del etiquetado"
+                         aria-valuenow="@etiquetasCumplidas"
+                         aria-valuemin="0"
+                         aria-valuemax="@etiquetas.Length"
+                         style="width: @(porcentaje)%;">
+
+                    </div>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered
+                                  table-striped align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Elemento de etiquetado</th>
+                                <th class="text-center">Cumplimiento</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var etiqueta in etiquetas)
+                            {
+                                <tr>
+
+                                    <td>@etiqueta.Nombre</td>
+
+                                    <td class="text-center">
+
+                                        @if (etiqueta.Cumple)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Cumple
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                No cumple
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Hoja de seguridad -->
+        <div class="card mb-4">
+
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-shield-exclamation me-2"></i>
+                    Hoja de seguridad (SDS)
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-4">
+
+                    <h5>
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        Peligros
+                    </h5>
+
+                    <p style="white-space: pre-wrap;">
+                        @(string.IsNullOrWhiteSpace(Model.SdsPeligros)
+                        ? "Sin información registrada."
+                        : Model.SdsPeligros)
+                    </p>
+
+                </div>
+
+                <hr />
+
+                <div class="mb-4">
+
+                    <h5>
+                        <i class="bi bi-heart-pulse me-1"></i>
+                        Primeros auxilios
+                    </h5>
+
+                    <p style="white-space: pre-wrap;">
+                        @(string.IsNullOrWhiteSpace(Model.SdsPrimerosAuxilios)
+                        ? "Sin información registrada."
+                        : Model.SdsPrimerosAuxilios)
+                    </p>
+
+                </div>
+
+                <hr />
+
+                <div class="mb-4">
+
+                    <h5>
+                        <i class="bi bi-box-seam me-1"></i>
+                        Almacenamiento
+                    </h5>
+
+                    <p style="white-space: pre-wrap;">
+                        @(string.IsNullOrWhiteSpace(Model.SdsAlmacenamiento)
+                        ? "Sin información registrada."
+                        : Model.SdsAlmacenamiento)
+                    </p>
+
+                </div>
+
+                <hr />
+
+                <div>
+
+                    <h5>
+                        <i class="bi bi-calendar-check me-1"></i>
+                        Fecha de revisión
+                    </h5>
+
+                    <p class="mb-0">
+                        @(Model.SdsFechaRevision.HasValue
+                            ? Model.SdsFechaRevision.Value.ToString("dd/MM/yyyy")
+                            : "Sin registrar")
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        if (!Model.PuedeEditar)
+        {
+            <div class="alert alert-secondary mb-4">
+
+                <i class="bi bi-lock me-2"></i>
+
+                Los datos regulatorios se encuentran
+                disponibles únicamente para consulta.
+
+            </div>
+        }
+    }
+
+</div>

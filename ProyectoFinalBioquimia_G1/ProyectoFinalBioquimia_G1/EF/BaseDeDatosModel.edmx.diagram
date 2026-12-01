@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="485b38336f6c4eb0a13d8d96a0a98e1c" Name="Diagram1">
+      <Diagram DiagramId="485b38336f6c4eb0a13d8d96a0a98e1c" Name="Diagram1" ZoomLevel="10">
         <EntityTypeShape EntityType="BioquimiaDBModel.TB_BitacoraError" Width="1.5" PointX="6" PointY="14.5" IsExpanded="true" />
         <EntityTypeShape EntityType="BioquimiaDBModel.TB_Categoria" Width="1.5" PointX="3.75" PointY="4.625" IsExpanded="true" />
         <EntityTypeShape EntityType="BioquimiaDBModel.TB_ControlAlertas" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />

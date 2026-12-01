@@ -1,0 +1,326 @@
+﻿
+@model IEnumerable<ProyectoFinalBioquimia_G1.ViewModels.RegistroRegulatorioModel>
+
+@{
+    ViewBag.Title = "Cumplimiento regulatorio";
+
+    var registros = Model.ToList();
+    string estadoSeleccionado =
+        Convert.ToString(ViewBag.EstadoSeleccionado);
+}
+
+<div class="container-fluid mt-4 px-4">
+
+    <!-- Encabezado -->
+    <div class="mb-4">
+        <h2>
+            <i class="bi bi-shield-check me-2"></i>
+            Cumplimiento regulatorio
+        </h2>
+
+        <p class="text-muted">
+            Consulta y seguimiento de los registros sanitarios
+            de los prototipos.
+        </p>
+    </div>
+
+    <!-- Mensajes -->
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Exito"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (TempData["Advertencia"] != null)
+    {
+        <div class="alert alert-warning">
+            @TempData["Advertencia"]
+        </div>
+    }
+
+    <!-- Indicadores -->
+    <div class="row mb-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="small-box text-bg-success">
+                <div class="inner">
+                    <h3>
+                        @registros.Count(r =>
+                                      r.EstadoRegulatorio == "Vigente")
+                    </h3>
+                    <p>Registros vigentes</p>
+                </div>
+                <i class="small-box-icon bi bi-shield-check"></i>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="small-box text-bg-warning">
+                <div class="inner">
+                    <h3>
+                        @registros.Count(r =>
+                                      r.EstadoRegulatorio == "Por vencer")
+                    </h3>
+                    <p>Registros por vencer</p>
+                </div>
+                <i class="small-box-icon bi bi-clock-history"></i>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="small-box text-bg-danger">
+                <div class="inner">
+                    <h3>
+                        @registros.Count(r =>
+                                      r.EstadoRegulatorio == "Vencido")
+                    </h3>
+                    <p>Registros vencidos</p>
+                </div>
+                <i class="small-box-icon bi bi-exclamation-triangle"></i>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-funnel me-2"></i>
+                Filtros
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            @using (Html.BeginForm(
+                "Index",
+                "RegistroRegulatorio",
+                FormMethod.Get))
+            {
+                <div class="row align-items-end">
+
+                    <div class="col-md-5 mb-2">
+
+                        <label class="form-label">
+                            Estado regulatorio
+                        </label>
+
+                        @Html.DropDownList(
+                                 "estado",
+                                 new SelectList(
+                                     new[]
+                                     {
+                                    new { Valor = "", Texto = "Todos los estados" },
+                                    new { Valor = "Vigente", Texto = "Vigente" },
+                                    new { Valor = "Por vencer", Texto = "Por vencer" },
+                                    new { Valor = "Vencido", Texto = "Vencido" }
+                             },
+                                     "Valor",
+                                     "Texto",
+                                     estadoSeleccionado),
+                                 new { @class = "form-select" })
+
+                    </div>
+
+                    <div class="col-md-7 mb-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i>
+                            Filtrar
+                        </button>
+
+                        <a href="@Url.Action("Index", "RegistroRegulatorio")"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Limpiar
+
+                        </a>
+
+                        <!-- Exportar CSV -->
+                        <a href="@Url.Action(
+                            "ExportarCsv",
+                            "RegistroRegulatorio",
+                            new { estado = estadoSeleccionado })"
+                           class="btn btn-success">
+
+                            <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                            Exportar CSV
+
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- Listado -->
+    <div class="card">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                Registros sanitarios
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            @if (!registros.Any())
+            {
+                <div class="alert alert-info mb-0">
+
+                    <i class="bi bi-info-circle me-2"></i>
+
+                    No hay registros regulatorios
+                    para el estado seleccionado.
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-bordered
+                                  table-striped align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Prototipo</th>
+                                <th>Registro sanitario</th>
+                                <th>Fecha de emisión</th>
+                                <th>Fecha de vencimiento</th>
+                                <th>Días restantes</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var registro in registros)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @registro.NombrePrototipo
+                                    </td>
+
+                                    <td>
+                                        @registro.NumeroRegistro
+                                    </td>
+
+                                    <td>
+                                        @registro.FechaEmision.Value.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @registro.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+
+                                        @if (registro.DiasRestantes.HasValue)
+                                        {
+                                            if (registro.DiasRestantes.Value < 0)
+                                            {
+                                                <span class="text-danger">
+                                                    Venció hace
+                                                    @Math.Abs(registro.DiasRestantes.Value)
+                                                    día(s)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span>
+                                                    @registro.DiasRestantes.Value día(s)
+                                                </span>
+                                            }
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (registro.EstadoRegulatorio == "Vigente")
+                                        {
+                                            <span class="badge bg-success">
+                                                Vigente
+                                            </span>
+                                        }
+                                        else if (registro.EstadoRegulatorio == "Por vencer")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Por vencer
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Vencido
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        <a href="@Url.Action(
+                                            "Detalle",
+                                            "RegistroRegulatorio",
+                                            new { id = registro.IdPrototipo })"
+                                           class="btn btn-sm btn-outline-primary mb-1">
+
+                                            <i class="bi bi-eye"></i>
+                                            Ver detalle
+
+                                        </a>
+
+                                        @if (registro.PuedeEditar)
+                                        {
+                                            <a href="@Url.Action(
+                                                "Editar",
+                                                "RegistroRegulatorio",
+                                                new { id = registro.IdPrototipo })"
+                                               class="btn btn-sm btn-outline-secondary mb-1">
+
+                                                <i class="bi bi-pencil"></i>
+                                                Editar
+
+                                            </a>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+        <div class="card-footer text-muted">
+            Total de registros mostrados: @registros.Count
+        </div>
+
+    </div>
+
+</div>

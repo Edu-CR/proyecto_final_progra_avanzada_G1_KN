@@ -162,7 +162,8 @@
                             </li>
                         }
 
-                        <!--GERENTE Y QUÍMICO -->
+
+                        <!-- GERENTE Y QUÍMICO -->
                         @if (esGerente || esQuimico)
                         {
                             <li class="nav-item">
@@ -171,13 +172,22 @@
                                     <p>Histórico</p>
                                 </a>
                             </li>
+
                             <li class="nav-item">
                                 <a href="@Url.Action("Index", "Ingrediente")" class="nav-link">
                                     <i class="nav-icon bi bi-basket"></i>
                                     <p>Ingredientes</p>
                                 </a>
                             </li>
+
+                            <li class="nav-item">
+                                <a href="@Url.Action("Index", "RegistroRegulatorio")" class="nav-link">
+                                    <i class="nav-icon bi bi-shield-check"></i>
+                                    <p>Cumplimiento regulatorio</p>
+                                </a>
+                            </li>
                         }
+
 
                         <!-- QUIMICO  -->
                         @if (esQuimico)

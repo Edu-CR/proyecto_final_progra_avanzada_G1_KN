@@ -47,3 +47,5 @@ Publish/
 secrets.json
 Web.Local.config
 Web.Private.config
+
+*.dtbcache.json
