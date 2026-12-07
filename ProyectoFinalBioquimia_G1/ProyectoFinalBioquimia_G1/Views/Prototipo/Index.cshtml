@@ -85,6 +85,15 @@
                                 }
                             </td>
                             <td>
+
+                                @Html.ActionLink(
+                                    "Datos regulatorios",
+                                    "Detalle",
+                                    "RegistroRegulatorio",
+                                    new { id = prototipo.IdPrototipo },
+                                    new { @class = "btn btn-sm btn-outline-info mb-1" }
+                                )
+
                                 @if (puedeEditar)
                                 {
                                     @Html.ActionLink(

@@ -1,0 +1,600 @@
+﻿
+@model ProyectoFinalBioquimia_G1.ViewModels.RegistroRegulatorioModel
+
+@{
+    ViewBag.Title = Model.TieneRegistro
+        ? "Editar datos regulatorios"
+        : "Registrar datos regulatorios";
+}
+
+<div class="container-fluid mt-4 px-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2>
+                <i class="bi bi-shield-check me-2"></i>
+                @ViewBag.Title
+            </h2>
+
+            <p class="text-muted mb-0">
+                Prototipo: <strong>@Model.NombrePrototipo</strong>
+            </p>
+        </div>
+
+        <a href="@Url.Action("Detalle", "RegistroRegulatorio",
+                    new { id = Model.IdPrototipo })"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Volver
+
+        </a>
+
+    </div>
+
+    @if (Model.TieneRegistro)
+    {
+        if (Model.EstadoRegulatorio == "Vencido")
+        {
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                El registro sanitario actual está vencido.
+            </div>
+        }
+        else if (Model.EstadoRegulatorio == "Por vencer")
+        {
+            <div class="alert alert-warning">
+                <i class="bi bi-clock-history me-2"></i>
+                El registro sanitario actual vence en
+                @Model.DiasRestantes día(s).
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle me-2"></i>
+                El registro sanitario actual se encuentra vigente.
+            </div>
+        }
+    }
+
+    @using (Html.BeginForm(
+    "Editar",
+    "RegistroRegulatorio",
+    FormMethod.Post,
+    new { novalidate = "novalidate" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.IdPrototipo)
+
+        @Html.ValidationSummary(true, "",
+         new { @class = "text-danger mb-3" })
+
+        <!-- Registro sanitario -->
+        <div class="card mb-4">
+
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-file-earmark-medical me-2"></i>
+                    Registro sanitario
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+
+                        @Html.LabelFor(m => m.NumeroRegistro,
+                                                new { @class = "form-label" })
+
+                        <span class="text-danger">*</span>
+
+                        @Html.TextBoxFor(m => m.NumeroRegistro,
+                                                new
+                                                {
+                                                    @class = "form-control",
+                                                    maxlength = "50",
+                                                    placeholder = "Número de registro sanitario",
+                                                    required = "required"
+                                                })
+
+                        @Html.ValidationMessageFor(
+                                                m => m.NumeroRegistro, "",
+                                                new { @class = "text-danger" })
+
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+
+                        @Html.LabelFor(m => m.FechaEmision,
+                                                new { @class = "form-label" })
+
+                        <span class="text-danger">*</span>
+
+                        @Html.TextBoxFor(
+                                                m => m.FechaEmision,
+                                                "{0:yyyy-MM-dd}",
+                                                new
+                                                {
+                                                    @class = "form-control",
+                                                    type = "date",
+                                                    required = "required"
+                                                })
+
+                        @Html.ValidationMessageFor(
+                                                m => m.FechaEmision, "",
+                                                new { @class = "text-danger" })
+
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+
+                        @Html.LabelFor(m => m.FechaVencimiento,
+                                                new { @class = "form-label" })
+
+                        <span class="text-danger">*</span>
+
+                        @Html.TextBoxFor(
+                                                m => m.FechaVencimiento,
+                                                "{0:yyyy-MM-dd}",
+                                                new
+                                                {
+                                                    @class = "form-control",
+                                                    type = "date",
+                                                    required = "required"
+                                                })
+
+                        @Html.ValidationMessageFor(
+                                                m => m.FechaVencimiento, "",
+                                                new { @class = "text-danger" })
+
+                    </div>
+
+                </div>
+
+                <div id="estadoRegulatorioPreview"
+                     class="alert alert-secondary mb-0"
+                     role="status"
+                     aria-live="polite">
+
+                    Seleccione la fecha de vencimiento para
+                    consultar el estado sanitario.
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Checklist de etiquetado -->
+        <div class="card mb-4">
+
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-card-checklist me-2"></i>
+                    Checklist de etiquetado obligatorio
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                <p class="text-muted">
+                    Marque los elementos de etiquetado
+                    que cumple el prototipo.
+                </p>
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <div class="form-check mb-3">
+                            @Html.CheckBoxFor(
+                                                    m => m.EtiquetaNombreProducto,
+                                                    new { @class = "form-check-input" })
+
+                            @Html.LabelFor(
+                                                    m => m.EtiquetaNombreProducto,
+                                                    new { @class = "form-check-label" })
+                        </div>
+
+                        <div class="form-check mb-3">
+                            @Html.CheckBoxFor(
+                                                    m => m.EtiquetaIngredientes,
+                                                    new { @class = "form-check-input" })
+
+                            @Html.LabelFor(
+                                                    m => m.EtiquetaIngredientes,
+                                                    new { @class = "form-check-label" })
+                        </div>
+
+                        <div class="form-check mb-3">
+                            @Html.CheckBoxFor(
+                                                    m => m.EtiquetaAdvertencias,
+                                                    new { @class = "form-check-input" })
+
+                            @Html.LabelFor(
+                                                    m => m.EtiquetaAdvertencias,
+                                                    new { @class = "form-check-label" })
+                        </div>
+
+                        <div class="form-check mb-3">
+                            @Html.CheckBoxFor(
+                                                    m => m.EtiquetaInstrucciones,
+                                                    new { @class = "form-check-input" })
+
+                            @Html.LabelFor(
+                                                    m => m.EtiquetaInstrucciones,
+                                                    new { @class = "form-check-label" })
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="form-check mb-3">
+                            @Html.CheckBoxFor(
+                                                    m => m.EtiquetaContenidoNeto,
+                                                    new { @class = "form-check-input" })
+
+                            @Html.LabelFor(
+                                                    m => m.EtiquetaContenidoNeto,
+                                                    new { @class = "form-check-label" })
+                        </div>
+
+                        <div class="form-check mb-3">
+                            @Html.CheckBoxFor(
+                                                    m => m.EtiquetaLote,
+                                                    new { @class = "form-check-input" })
+
+                            @Html.LabelFor(
+                                                    m => m.EtiquetaLote,
+                                                    new { @class = "form-check-label" })
+                        </div>
+
+                        <div class="form-check mb-3">
+                            @Html.CheckBoxFor(
+                                                    m => m.EtiquetaFabricante,
+                                                    new { @class = "form-check-input" })
+
+                            @Html.LabelFor(
+                                                    m => m.EtiquetaFabricante,
+                                                    new { @class = "form-check-label" })
+                        </div>
+
+                        <div class="form-check mb-3">
+                            @Html.CheckBoxFor(
+                                                    m => m.EtiquetaFechaVencimiento,
+                                                    new { @class = "form-check-input" })
+
+                            @Html.LabelFor(
+                                                    m => m.EtiquetaFechaVencimiento,
+                                                    new { @class = "form-check-label" })
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <span>Progreso del etiquetado</span>
+
+                    <strong id="contadorEtiquetado">
+                        0 de 8
+                    </strong>
+
+                </div>
+
+                <div class="progress" style="height: 12px;">
+
+                    <div id="barraEtiquetado"
+                         class="progress-bar bg-success"
+                         role="progressbar"
+                         aria-valuemin="0"
+                         aria-valuemax="8"
+                         aria-valuenow="0"
+                         aria-label="Progreso del etiquetado"
+                         style="width: 0%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Hoja de seguridad -->
+        <div class="card mb-4">
+
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-shield-exclamation me-2"></i>
+                    Hoja de seguridad (SDS)
+                </h3>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+
+                    @Html.LabelFor(m => m.SdsPeligros,
+                                            new { @class = "form-label" })
+
+                    <span class="text-danger">*</span>
+
+                    @Html.TextAreaFor(m => m.SdsPeligros,
+                                            new
+                                            {
+                                                @class = "form-control",
+                                                rows = "4",
+                                                maxlength = "500",
+                                                required = "required",
+                                                placeholder = "Describa los peligros asociados al producto."
+                                            })
+
+                    @Html.ValidationMessageFor(
+                                            m => m.SdsPeligros, "",
+                                            new { @class = "text-danger" })
+
+                </div>
+
+                <div class="mb-3">
+
+                    @Html.LabelFor(m => m.SdsPrimerosAuxilios,
+                                            new { @class = "form-label" })
+
+                    <span class="text-danger">*</span>
+
+                    @Html.TextAreaFor(m => m.SdsPrimerosAuxilios,
+                                            new
+                                            {
+                                                @class = "form-control",
+                                                rows = "4",
+                                                maxlength = "500",
+                                                required = "required",
+                                                placeholder = "Indique las medidas de primeros auxilios."
+                                            })
+
+                    @Html.ValidationMessageFor(
+                                            m => m.SdsPrimerosAuxilios, "",
+                                            new { @class = "text-danger" })
+
+                </div>
+
+                <div class="mb-3">
+
+                    @Html.LabelFor(m => m.SdsAlmacenamiento,
+                                            new { @class = "form-label" })
+
+                    <span class="text-danger">*</span>
+
+                    @Html.TextAreaFor(m => m.SdsAlmacenamiento,
+                                            new
+                                            {
+                                                @class = "form-control",
+                                                rows = "4",
+                                                maxlength = "500",
+                                                required = "required",
+                                                placeholder = "Indique las condiciones de almacenamiento."
+                                            })
+
+                    @Html.ValidationMessageFor(
+                                            m => m.SdsAlmacenamiento, "",
+                                            new { @class = "text-danger" })
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+
+                        @Html.LabelFor(m => m.SdsFechaRevision,
+                                                new { @class = "form-label" })
+
+                        <span class="text-danger">*</span>
+
+                        @Html.TextBoxFor(
+                                                m => m.SdsFechaRevision,
+                                                "{0:yyyy-MM-dd}",
+                                                new
+                                                {
+                                                    @class = "form-control",
+                                                    type = "date",
+                                                    required = "required"
+                                                })
+
+                        @Html.ValidationMessageFor(
+                                                m => m.SdsFechaRevision, "",
+                                                new { @class = "text-danger" })
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Botones -->
+        <div class="d-flex justify-content-end gap-2 mb-4">
+
+            <a href="@Url.Action("Detalle",
+                        "RegistroRegulatorio",
+                        new { id = Model.IdPrototipo })"
+               class="btn btn-outline-secondary">
+
+                Cancelar
+
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+
+                <i class="bi bi-floppy me-1"></i>
+                Guardar datos regulatorios
+
+            </button>
+
+        </div>
+    }
+
+</div>
+
+
+<script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const fechaEmision =
+                document.getElementById("FechaEmision");
+
+            const fechaVencimiento =
+                document.getElementById("FechaVencimiento");
+
+            const estadoPreview =
+                document.getElementById("estadoRegulatorioPreview");
+
+            const casillas =
+                document.querySelectorAll(
+                    'input[type="checkbox"][name^="Etiqueta"]');
+
+            const contador =
+                document.getElementById("contadorEtiquetado");
+
+            const barra =
+                document.getElementById("barraEtiquetado");
+
+            function actualizarEstadoRegulatorio() {
+
+                if (!(fechaEmision instanceof HTMLInputElement) ||
+                    !(fechaVencimiento instanceof HTMLInputElement) ||
+                    !estadoPreview) {
+                    return;
+                }
+
+                if (!fechaEmision.value || !fechaVencimiento.value) {
+
+                    estadoPreview.className =
+                        "alert alert-secondary mb-0";
+
+                    estadoPreview.textContent =
+                        "Complete la fecha de emisión y la fecha de vencimiento para consultar el estado sanitario.";
+
+                    return;
+                }
+
+                if (fechaEmision.value &&
+                    fechaVencimiento.value <= fechaEmision.value) {
+
+                    estadoPreview.className =
+                        "alert alert-danger mb-0";
+
+                    estadoPreview.textContent =
+                        "La fecha de vencimiento debe ser posterior a la fecha de emisión.";
+
+                    return;
+                }
+
+                const hoy = new Date();
+
+                const fechaActual = Date.UTC(
+                    hoy.getFullYear(),
+                    hoy.getMonth(),
+                    hoy.getDate());
+
+                const partes =
+                    fechaVencimiento.value.split("-").map(Number);
+
+                const vencimiento = Date.UTC(
+                    partes[0],
+                    partes[1] - 1,
+                    partes[2]);
+
+                const dias = Math.round(
+                    (vencimiento - fechaActual) / 86400000);
+
+                if (dias < 0) {
+
+                    estadoPreview.className =
+                        "alert alert-danger mb-0";
+
+                    estadoPreview.textContent =
+                        "Estado: Vencido. El registro venció hace "
+                        + Math.abs(dias)
+                        + " día(s). Puede guardarlo, pero no permitirá aprobar el prototipo.";
+
+                } else if (dias <= 30) {
+
+                    estadoPreview.className =
+                        "alert alert-warning mb-0";
+
+                    estadoPreview.textContent =
+                        "Estado: Por vencer. Quedan "
+                        + dias + " día(s) de vigencia.";
+
+                } else {
+
+                    estadoPreview.className =
+                        "alert alert-success mb-0";
+
+                    estadoPreview.textContent =
+                        "Estado: Vigente. Quedan "
+                        + dias + " día(s) de vigencia.";
+                }
+            }
+
+            function actualizarEtiquetado() {
+
+                if (!contador || !barra || casillas.length === 0) {
+                    return;
+                }
+
+                let completados = 0;
+
+                casillas.forEach(function (casilla) {
+
+                    if (casilla instanceof HTMLInputElement &&
+                        casilla.checked) {
+
+                        completados++;
+                    }
+                });
+
+                contador.textContent =
+                    completados + " de " + casillas.length;
+
+                const porcentaje =
+                    (completados / casillas.length) * 100;
+
+                barra.style.width = porcentaje + "%";
+
+                barra.setAttribute(
+                    "aria-valuenow", String(completados));
+            }
+
+            if (fechaEmision) {
+                fechaEmision.addEventListener(
+                    "change", actualizarEstadoRegulatorio);
+            }
+
+            if (fechaVencimiento) {
+                fechaVencimiento.addEventListener(
+                    "change", actualizarEstadoRegulatorio);
+            }
+
+            casillas.forEach(function (casilla) {
+
+                casilla.addEventListener(
+                    "change", actualizarEtiquetado);
+            });
+
+            actualizarEstadoRegulatorio();
+            actualizarEtiquetado();
+
+        });
+</script>
+
