@@ -562,6 +562,53 @@ namespace ProyectoFinalBioquimia_G1.Controllers
                         return RedirectToAction("Index");
                     }
 
+                    // HU-21: validar pruebas de laboratorio obligatorias
+                    var tiposObligatorios = db.TB_TipoPrueba
+                        .Where(t => t.Estado && t.Obligatoria)
+                        .ToList();
+
+                    var pendientes = new List<string>();
+                    var reprobadas = new List<string>();
+
+                    foreach (var tipo in tiposObligatorios)
+                    {
+                        var ultima = db.TB_PruebaPrototipo
+                            .Where(p => p.IdPrototipo == id &&
+                                        p.IdTipoPrueba == tipo.IdTipoPrueba)
+                            .OrderByDescending(p => p.IdPruebaPrototipo)
+                            .FirstOrDefault();
+
+                        if (ultima == null)
+                        {
+                            pendientes.Add(tipo.NombreTipoPrueba);
+                        }
+                        else if (ultima.Resultado != "Aprobada")
+                        {
+                            reprobadas.Add(tipo.NombreTipoPrueba);
+                        }
+                    }
+
+                    if (pendientes.Any() || reprobadas.Any())
+                    {
+                        var partes = new List<string>();
+
+                        if (pendientes.Any())
+                        {
+                            partes.Add("Pruebas pendientes: " + string.Join(", ", pendientes));
+                        }
+
+                        if (reprobadas.Any())
+                        {
+                            partes.Add("Pruebas reprobadas: " + string.Join(", ", reprobadas));
+                        }
+
+                        TempData["Error"] =
+                            "No se puede enviar a evaluación. " +
+                            string.Join(". ", partes) + ".";
+
+                        return RedirectToAction("Index");
+                    }
+
                     var estadoEnviado =
                         db.TB_EstadoPrototipo.FirstOrDefault(
                             e => e.NombreEstado == EstadoEnviado);

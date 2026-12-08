@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
@@ -15,7 +14,7 @@ namespace ProyectoFinalBioquimia_G1.Controllers
 {
     public class GerenteController : Controller
     {
-        private const string MensajeErrorGenerico ="Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
+        private const string MensajeErrorGenerico = "Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
 
         // Verifica que exista una sesión válida, usuario activo y gerente.
         private bool EsGerente()
@@ -178,6 +177,9 @@ namespace ProyectoFinalBioquimia_G1.Controllers
             string nombreQuimico = null;
             string nombrePrototipo = null;
 
+            // HU-26: advertencia cuando el registro sanitario está por vencer.
+            string advertenciaRegistro = null;
+
             try
             {
                 using (var db = new BioquimiaDBEntities())
@@ -236,6 +238,43 @@ namespace ProyectoFinalBioquimia_G1.Controllers
 
                                 return RedirectToAction(
                                     "Detalle", new { id });
+                            }
+                        }
+
+                        // HU-26: validar registro sanitario al aprobar.
+                        if (decision == "Aprobado")
+                        {
+                            var registro = db.TB_RegistroRegulatorio
+                                .FirstOrDefault(r => r.IdPrototipo == id);
+
+                            if (registro == null)
+                            {
+                                TempData["Error"] =
+                                    "El prototipo no tiene registro sanitario. " +
+                                    "Puede devolverlo al químico con ese motivo.";
+
+                                return RedirectToAction(
+                                    "Detalle", new { id });
+                            }
+
+                            int diasRestantes =
+                                (registro.FechaVencimiento.Date - DateTime.Today).Days;
+
+                            if (diasRestantes < 0)
+                            {
+                                TempData["Error"] =
+                                    "El registro sanitario del prototipo está vencido. " +
+                                    "Puede devolverlo al químico con ese motivo.";
+
+                                return RedirectToAction(
+                                    "Detalle", new { id });
+                            }
+
+                            if (diasRestantes <= 30)
+                            {
+                                advertenciaRegistro =
+                                    "El registro sanitario está por vencer. Quedan " +
+                                    diasRestantes + " día(s) de vigencia.";
                             }
                         }
 
@@ -388,6 +427,17 @@ namespace ProyectoFinalBioquimia_G1.Controllers
                 TempData["Exito"] = "El prototipo fue evaluado correctamente.";
                 TempData["Error"] =
                     "No se envió la notificación porque el químico no tiene un correo registrado.";
+            }
+
+            // HU-26: si el registro está por vencer, se agrega la advertencia
+            // al mensaje de error sin pisar el aviso del correo (si hubo uno).
+            if (advertenciaRegistro != null)
+            {
+                string errorPrevio = TempData["Error"] as string;
+
+                TempData["Error"] = string.IsNullOrEmpty(errorPrevio)
+                    ? advertenciaRegistro
+                    : errorPrevio + " " + advertenciaRegistro;
             }
 
             return RedirectToAction("Index");
