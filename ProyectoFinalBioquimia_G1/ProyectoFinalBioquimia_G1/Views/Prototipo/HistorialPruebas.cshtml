@@ -1,0 +1,142 @@
+
+@model IEnumerable<ProyectoFinalBioquimia_G1.EF.TB_PruebaPrototipo>
+
+@{
+    ViewBag.Title = "Historial de pruebas";
+
+    string nombrePrototipo = ViewBag.NombrePrototipo as string;
+    int idPrototipo = Convert.ToInt32(ViewBag.IdPrototipo);
+}
+
+<div class="container mt-4">
+
+    <div class="mb-3">
+        @Html.ActionLink(
+                 "Volver a mis prototipos",
+                 "Index",
+                 "Prototipo",
+                 null,
+                 new { @class = "btn btn-secondary btn-sm" }
+             )
+    </div>
+
+    <h2>Historial de pruebas</h2>
+
+    <p class="text-muted">
+        Prototipo:
+        <strong>@nombrePrototipo</strong>
+    </p>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Resultados registrados</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model != null && Model.Any())
+            {
+                <p class="text-muted">
+                    Se muestran todos los intentos registrados,
+                    desde el más reciente hasta el más antiguo.
+                </p>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Tipo de prueba</th>
+                                <th>Valor medido</th>
+                                <th>Rango permitido</th>
+                                <th>Resultado</th>
+                                <th>Fecha de prueba</th>
+                                <th>Observaciones</th>
+                                <th>Registrado por</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var prueba in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @prueba.TB_TipoPrueba.NombreTipoPrueba
+                                    </td>
+
+                                    <td>
+                                        @prueba.ValorMedido
+                                        @prueba.TB_TipoPrueba.Unidad
+                                    </td>
+
+                                    <td>
+                                        @prueba.TB_TipoPrueba.ValorMinimo
+                                        -
+                                        @prueba.TB_TipoPrueba.ValorMaximo
+                                        @prueba.TB_TipoPrueba.Unidad
+                                    </td>
+
+                                    <td>
+                                        @if (prueba.Resultado == "Aprobada")
+                                        {
+                                            <span class="badge badge-success">
+                                                Aprobada
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger">
+                                                Reprobada
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @prueba.FechaPrueba.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(prueba.Observaciones)
+                                            ? "Sin observaciones"
+                                            : prueba.Observaciones)
+                                    </td>
+
+                                    <td>
+                                        @prueba.TB_Usuario.NombreCompleto
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    Este prototipo todavía no tiene resultados de pruebas registrados.
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap" style="gap: 10px;">
+
+        @Html.ActionLink(
+                 "Volver a mis prototipos",
+                 "Index",
+                 "Prototipo",
+                 null,
+                 new { @class = "btn btn-secondary" }
+             )
+
+        @Html.ActionLink(
+                 "Registrar otra prueba",
+                 "RegistrarPrueba",
+                 "Prototipo",
+                 new { id = idPrototipo },
+                 new { @class = "btn btn-primary" }
+             )
+
+    </div>
+
+</div>

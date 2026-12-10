@@ -1,4 +1,5 @@
-﻿@model IEnumerable<ProyectoFinalBioquimia_G1.EF.TB_Prototipo>
+﻿
+@model IEnumerable<ProyectoFinalBioquimia_G1.EF.TB_Prototipo>
 
 @{
     ViewBag.Title = "Mis prototipos";
@@ -7,8 +8,14 @@
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Mis prototipos</h2>
-        @Html.ActionLink("Crear prototipo", "Crear", "Prototipo",
-                 null, new { @class = "btn btn-primary" })
+
+        @Html.ActionLink(
+                 "Crear prototipo",
+                 "Crear",
+                 "Prototipo",
+                 null,
+                 new { @class = "btn btn-primary" }
+             )
     </div>
 
     @if (TempData["Exito"] != null)
@@ -44,6 +51,7 @@
                         <th>Acciones</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @foreach (var prototipo in Model)
                     {
@@ -56,43 +64,66 @@
 
                         <tr>
                             <td>@prototipo.NombrePrototipo</td>
+
                             <td>
                                 @(prototipo.TB_Categoria != null
                                     ? prototipo.TB_Categoria.NombreCategoria
                                     : "Sin categoría")
                             </td>
-                            <td>@prototipo.FechaCreacion.ToString("dd/MM/yyyy")</td>
+
+                            <td>
+                                @prototipo.FechaCreacion.ToString("dd/MM/yyyy")
+                            </td>
+
                             <td>
                                 @if (estado == "Borrador")
                                 {
-                                    <span class="badge bg-secondary">Borrador</span>
+                                    <span class="badge bg-secondary">
+                                        Borrador
+                                    </span>
                                 }
                                 else if (estado == "Enviado")
                                 {
-                                    <span class="badge bg-primary">Enviado</span>
+                                    <span class="badge bg-primary">
+                                        Enviado
+                                    </span>
                                 }
                                 else if (estado == "Devuelto")
                                 {
-                                    <span class="badge bg-warning text-dark">Devuelto</span>
+                                    <span class="badge bg-warning text-dark">
+                                        Devuelto
+                                    </span>
                                 }
                                 else if (estado == "Aprobado")
                                 {
-                                    <span class="badge bg-success">Aprobado</span>
+                                    <span class="badge bg-success">
+                                        Aprobado
+                                    </span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-dark">@estado</span>
+                                    <span class="badge bg-dark">
+                                        @estado
+                                    </span>
                                 }
                             </td>
+
                             <td>
+                                @Html.ActionLink(
+                                         "Datos regulatorios",
+                                         "Detalle",
+                                         "RegistroRegulatorio",
+                                         new { id = prototipo.IdPrototipo },
+                                         new { @class = "btn btn-sm btn-outline-info mb-1" }
+                                     )
 
                                 @Html.ActionLink(
-                                    "Datos regulatorios",
-                                    "Detalle",
-                                    "RegistroRegulatorio",
-                                    new { id = prototipo.IdPrototipo },
-                                    new { @class = "btn btn-sm btn-outline-info mb-1" }
-                                )
+                                         "Consultar historial",
+                                         "HistorialPruebas",
+                                         "Prototipo",
+                                         new { id = prototipo.IdPrototipo },
+                                         new { @class = "btn btn-sm btn-outline-info mb-1" }
+                                     )
 
                                 @if (puedeEditar)
                                 {
@@ -104,6 +135,14 @@
                                              new { @class = "btn btn-sm btn-outline-primary mb-1" }
                                          )
 
+                                    @Html.ActionLink(
+                                             "Registrar pruebas",
+                                             "RegistrarPrueba",
+                                             "Prototipo",
+                                             new { id = prototipo.IdPrototipo },
+                                             new { @class = "btn btn-sm btn-outline-success mb-1" }
+                                         )
+
                                     using (Html.BeginForm(
                                         "Enviar",
                                         "Prototipo",
@@ -112,6 +151,7 @@
                                         new { @class = "d-inline" }))
                                     {
                                         @Html.AntiForgeryToken()
+
                                         <button type="submit"
                                                 class="btn btn-sm btn-success mb-1"
                                                 onclick="return confirm('¿Deseas enviar este prototipo a evaluación?');">
@@ -121,7 +161,9 @@
                                 }
                                 else
                                 {
-                                    <span class="text-muted">No editable</span>
+                                    <span class="text-muted">
+                                        No editable
+                                    </span>
                                 }
                             </td>
                         </tr>

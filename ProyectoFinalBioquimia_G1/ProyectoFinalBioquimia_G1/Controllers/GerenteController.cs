@@ -98,6 +98,7 @@ namespace ProyectoFinalBioquimia_G1.Controllers
 
         // RF-13: Consultar detalle del prototipo.
         [HttpGet]
+
         public ActionResult Detalle(int id)
         {
             if (!EsGerente())
@@ -121,6 +122,18 @@ namespace ProyectoFinalBioquimia_G1.Controllers
                         return HttpNotFound();
                     }
 
+                    // Consultar todos los resultados de pruebas del prototipo.
+                    var historialPruebas = db.TB_PruebaPrototipo
+                        .Include("TB_TipoPrueba")
+                        .Include("TB_Usuario")
+                        .Where(p => p.IdPrototipo == id)
+                        .OrderByDescending(p => p.FechaPrueba)
+                        .ThenByDescending(p => p.FechaRegistro)
+                        .ToList();
+
+                    // Enviar el historial a la vista del gerente.
+                    ViewBag.HistorialPruebas = historialPruebas;
+
                     return View(prototipo);
                 }
             }
@@ -135,6 +148,7 @@ namespace ProyectoFinalBioquimia_G1.Controllers
                 return RedirectToAction("Index");
             }
         }
+
 
         // RF-13: Evaluar prototipo.
         // RF-11: Notificar al químico por correo.

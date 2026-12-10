@@ -1,0 +1,138 @@
+
+@model ProyectoFinalBioquimia_G1.EF.TB_Prototipo
+
+@{
+    ViewBag.Title = "Registrar prueba";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-3">
+        @Html.ActionLink(
+                 "Volver a mis prototipos",
+                 "Index",
+                 "Prototipo",
+                 null,
+                 new { @class = "btn btn-secondary btn-sm" }
+             )
+    </div>
+
+    <h2>Registrar resultado de prueba</h2>
+
+    <p class="text-muted">
+        Prototipo: <strong>@Model.NombrePrototipo</strong>
+    </p>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @Html.ValidationSummary(
+            false,
+            "",
+            new { @class = "alert alert-danger" }
+        )
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            Información de la prueba
+        </div>
+
+        <div class="card-body">
+
+            @using (Html.BeginForm(
+                "RegistrarPrueba",
+                "Prototipo",
+                FormMethod.Post,
+                new { @class = "form" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="idPrototipo"
+                       value="@Model.IdPrototipo" />
+
+                <div class="form-group mb-3">
+                    <label for="idTipoPrueba">
+                        Tipo de prueba *
+                    </label>
+
+                    @Html.DropDownList(
+                             "idTipoPrueba",
+                             (SelectList)ViewBag.TiposPrueba,
+                             "Selecciona un tipo de prueba",
+                             new { @class = "form-control", required = "required" }
+                         )
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="valorMedido">
+                        Valor medido *
+                    </label>
+
+                    <input type="number"
+                           id="valorMedido"
+                           name="valorMedido"
+                           class="form-control"
+                           step="any"
+                           required
+                           placeholder="Introduce el valor obtenido" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="fechaPrueba">
+                        Fecha de realización *
+                    </label>
+
+                    <input type="date"
+                           id="fechaPrueba"
+                           name="fechaPrueba"
+                           class="form-control"
+                           value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           required />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="observaciones">
+                        Observaciones
+                    </label>
+
+                    <textarea id="observaciones"
+                              name="observaciones"
+                              class="form-control"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Detalles adicionales de la prueba (opcional)"></textarea>
+
+                    <small class="text-muted">
+                        Máximo 500 caracteres.
+                    </small>
+                </div>
+
+                <div class="alert alert-info">
+                    El sistema determinará automáticamente si la prueba
+                    es Aprobada o Reprobada según los rangos establecidos
+                    para el tipo de prueba seleccionado.
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Guardar resultado
+                </button>
+
+                @Html.ActionLink(
+                         "Cancelar",
+                         "Index",
+                         "Prototipo",
+                         null,
+                         new { @class = "btn btn-secondary" }
+                     )
+            }
+
+        </div>
+    </div>
+
+</div>

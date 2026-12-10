@@ -507,6 +507,275 @@ namespace ProyectoFinalBioquimia_G1.Controllers
         #endregion
 
 
+        #region Consultar historial de pruebas - HU-22
+
+        // Consultar todos los resultados de pruebas de un prototipo.
+        [HttpGet]
+        public ActionResult HistorialPruebas(int id)
+        {
+            if (!EsQuimico())
+            {
+                return RedirectToAction("Error404", "Error");
+            }
+
+            int idQuimico = Convert.ToInt32(
+                Session["IdUsuarioSession"]);
+
+            try
+            {
+                using (var db = new BioquimiaDBEntities())
+                {
+                    // Verificar que el prototipo pertenezca al químico.
+                    var prototipo = db.TB_Prototipo
+                        .FirstOrDefault(p =>
+                            p.IdPrototipo == id &&
+                            p.IdQuimico == idQuimico);
+
+                    if (prototipo == null)
+                    {
+                        return HttpNotFound();
+                    }
+
+                    // Obtener todos los resultados, incluidos
+                    // intentos anteriores y resultados reprobados.
+                    var historial = db.TB_PruebaPrototipo
+                        .Include("TB_TipoPrueba")
+                        .Include("TB_Usuario")
+                        .Where(p => p.IdPrototipo == id)
+                        .OrderByDescending(p => p.FechaPrueba)
+                        .ThenByDescending(p => p.FechaRegistro)
+                        .ToList();
+
+                    ViewBag.NombrePrototipo =
+                        prototipo.NombrePrototipo;
+
+                    ViewBag.IdPrototipo =
+                        prototipo.IdPrototipo;
+
+                    return View("HistorialPruebas", historial);
+                }
+            }
+            catch (Exception ex)
+            {
+                BitacoraService.Registrar(
+                    ex,
+                    "PrototipoController - HistorialPruebas GET");
+
+                TempData["Error"] = MensajeErrorGenerico;
+
+                return RedirectToAction("Index");
+            }
+        }
+
+        #endregion
+
+
+        #region Registrar resultado de prueba - HU-20
+
+        // Mostrar formulario para registrar una prueba.
+        [HttpGet]
+        public ActionResult RegistrarPrueba(int id)
+        {
+            if (!EsQuimico())
+            {
+                return RedirectToAction("Error404", "Error");
+            }
+
+            int idQuimico = Convert.ToInt32(
+                Session["IdUsuarioSession"]);
+
+            try
+            {
+                using (var db = new BioquimiaDBEntities())
+                {
+                    var prototipo = db.TB_Prototipo
+                        .Include(p => p.TB_EstadoPrototipo)
+                        .FirstOrDefault(p =>
+                            p.IdPrototipo == id &&
+                            p.IdQuimico == idQuimico);
+
+                    if (prototipo == null)
+                    {
+                        return HttpNotFound();
+                    }
+
+                    if (!PuedeEditar(
+                        prototipo.TB_EstadoPrototipo.NombreEstado))
+                    {
+                        TempData["Error"] =
+                            "Solo puedes registrar pruebas en prototipos Borrador o Devuelto.";
+
+                        return RedirectToAction("Index");
+                    }
+
+                    var tiposPrueba = db.TB_TipoPrueba
+                        .Where(t => t.Estado)
+                        .OrderBy(t => t.NombreTipoPrueba)
+                        .ToList();
+
+                    ViewBag.TiposPrueba = new SelectList(
+                        tiposPrueba,
+                        "IdTipoPrueba",
+                        "NombreTipoPrueba");
+
+                    return View("RegistrarPrueba", prototipo);
+                }
+            }
+            catch (Exception ex)
+            {
+                BitacoraService.Registrar(
+                    ex,
+                    "PrototipoController - RegistrarPrueba GET");
+
+                TempData["Error"] = MensajeErrorGenerico;
+                return RedirectToAction("Index");
+            }
+        }
+
+        // Guardar un nuevo resultado de prueba.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult RegistrarPrueba(
+            int idPrototipo,
+            int idTipoPrueba,
+            decimal? valorMedido,
+            DateTime? fechaPrueba,
+            string observaciones)
+        {
+            if (!EsQuimico())
+            {
+                return RedirectToAction("Error404", "Error");
+            }
+
+            int idQuimico = Convert.ToInt32(
+                Session["IdUsuarioSession"]);
+
+            try
+            {
+                using (var db = new BioquimiaDBEntities())
+                {
+                    var prototipo = db.TB_Prototipo
+                        .Include(p => p.TB_EstadoPrototipo)
+                        .FirstOrDefault(p =>
+                            p.IdPrototipo == idPrototipo &&
+                            p.IdQuimico == idQuimico);
+
+                    if (prototipo == null)
+                    {
+                        return HttpNotFound();
+                    }
+
+                    if (!PuedeEditar(
+                        prototipo.TB_EstadoPrototipo.NombreEstado))
+                    {
+                        TempData["Error"] =
+                            "No puedes registrar pruebas porque el prototipo ya no está en estado Borrador o Devuelto.";
+
+                        return RedirectToAction("Index");
+                    }
+
+                    var tipoPrueba = db.TB_TipoPrueba
+                        .FirstOrDefault(t =>
+                            t.IdTipoPrueba == idTipoPrueba &&
+                            t.Estado);
+
+                    if (tipoPrueba == null)
+                    {
+                        ModelState.AddModelError(
+                            "idTipoPrueba",
+                            "Selecciona un tipo de prueba válido y activo.");
+                    }
+
+                    if (!valorMedido.HasValue)
+                    {
+                        ModelState.AddModelError(
+                            "valorMedido",
+                            "El valor medido es obligatorio.");
+                    }
+
+                    if (!fechaPrueba.HasValue)
+                    {
+                        ModelState.AddModelError(
+                            "fechaPrueba",
+                            "La fecha de realización es obligatoria.");
+                    }
+                    else if (fechaPrueba.Value.Date > DateTime.Today)
+                    {
+                        ModelState.AddModelError(
+                            "fechaPrueba",
+                            "La fecha de la prueba no puede ser futura.");
+                    }
+
+                    if (observaciones != null &&
+                        observaciones.Length > 500)
+                    {
+                        ModelState.AddModelError(
+                            "observaciones",
+                            "Las observaciones no pueden superar los 500 caracteres.");
+                    }
+
+                    if (!ModelState.IsValid)
+                    {
+                        ViewBag.TiposPrueba = new SelectList(
+                            db.TB_TipoPrueba
+                                .Where(t => t.Estado)
+                                .OrderBy(t => t.NombreTipoPrueba)
+                                .ToList(),
+                            "IdTipoPrueba",
+                            "NombreTipoPrueba",
+                            idTipoPrueba);
+
+                        return View("RegistrarPrueba", prototipo);
+                    }
+
+                    bool aprobada =
+                        valorMedido.Value >= tipoPrueba.ValorMinimo &&
+                        valorMedido.Value <= tipoPrueba.ValorMaximo;
+
+                    var nuevaPrueba = new TB_PruebaPrototipo
+                    {
+                        IdPrototipo = idPrototipo,
+                        IdTipoPrueba = idTipoPrueba,
+                        ValorMedido = valorMedido.Value,
+                        Resultado = aprobada ? "Aprobada" : "Reprobada",
+                        FechaPrueba = fechaPrueba.Value,
+                        Observaciones = string.IsNullOrWhiteSpace(observaciones)
+                            ? null
+                            : observaciones.Trim(),
+                        IdUsuario = idQuimico,
+                        FechaRegistro = DateTime.Now
+                    };
+
+                    // Se agrega un registro nuevo.
+                    // Los resultados anteriores se conservan como historial.
+                    db.TB_PruebaPrototipo.Add(nuevaPrueba);
+
+                    db.SaveChanges();
+
+                    TempData["Exito"] =
+                        "Resultado registrado correctamente: " +
+                        nuevaPrueba.Resultado + ".";
+
+                    return RedirectToAction(
+                        "RegistrarPrueba",
+                        new { id = idPrototipo });
+                }
+            }
+            catch (Exception ex)
+            {
+                BitacoraService.Registrar(
+                    ex,
+                    "PrototipoController - RegistrarPrueba POST");
+
+                TempData["Error"] = MensajeErrorGenerico;
+
+                return RedirectToAction("Index");
+            }
+        }
+
+        #endregion
+
+
         #region Enviar prototipo
 
         // RF-09: Enviar prototipo a evaluación.
@@ -562,7 +831,7 @@ namespace ProyectoFinalBioquimia_G1.Controllers
                         return RedirectToAction("Index");
                     }
 
-                    // HU-21: validar pruebas de laboratorio obligatorias
+                    // HU-21: validar pruebas de laboratorio obligatorias.
                     var tiposObligatorios = db.TB_TipoPrueba
                         .Where(t => t.Estado && t.Obligatoria)
                         .ToList();
