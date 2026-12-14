@@ -32,6 +32,46 @@
         </div>
     }
 
+    @{
+        var categorias = ViewBag.Categorias as IEnumerable<SelectListItem>
+            ?? new List<SelectListItem>();
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            @using (Html.BeginForm("Index", "Prototipo", FormMethod.Get, new { @class = "row g-2 align-items-end" }))
+            {
+                <div class="col-lg-3 col-md-6">
+                    <label for="buscar" class="form-label">Buscar</label>
+                    <input type="text" id="buscar" name="buscar" class="form-control"
+                           placeholder="Nombre del prototipo" value="@ViewBag.Buscar" />
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <label for="estado" class="form-label">Estado</label>
+                    @Html.DropDownList("estado", (SelectList)ViewBag.Estados, new { @class = "form-select" })
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <label for="idCategoria" class="form-label">Categoría</label>
+                    @Html.DropDownList("idCategoria", categorias, "Todas", new { @class = "form-select" })
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <label for="desde" class="form-label">Creado desde</label>
+                    <input type="date" id="desde" name="desde" class="form-control" value="@ViewBag.Desde" />
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <label for="hasta" class="form-label">Creado hasta</label>
+                    <input type="date" id="hasta" name="hasta" class="form-control" value="@ViewBag.Hasta" />
+                </div>
+                <div class="col-lg-1 col-md-6">
+                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                </div>
+                <div class="col-12">
+                    <a href="@Url.Action("Index", "Prototipo")" class="btn btn-sm btn-outline-secondary">Limpiar filtros</a>
+                </div>
+            }
+        </div>
+    </div>
+
     @if (Model == null || !Model.Any())
     {
         <div class="alert alert-info">
@@ -93,7 +133,14 @@
                                     <span class="badge bg-warning text-dark">
                                         Devuelto
                                     </span>
+
+                                    if (!string.IsNullOrWhiteSpace(prototipo.ComentarioGerente))
+                                    {
+                                        <div class="small text-muted mt-1">@prototipo.ComentarioGerente</div>
+                                    }
                                 }
+
+
                                 else if (estado == "Aprobado")
                                 {
                                     <span class="badge bg-success">

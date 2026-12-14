@@ -9,6 +9,11 @@
     <p class="text-muted">
         Puedes modificar este prototipo mientras se encuentre en estado Borrador o Devuelto.
     </p>
-
+    @if (!string.IsNullOrWhiteSpace(Model.ComentarioGerente))
+    {
+        <div class="alert alert-warning">
+            <strong>Comentario del gerente:</strong> @Model.ComentarioGerente
+        </div>
+    }
     @Html.Partial("_FormularioPrototipo", Model)
 </div>

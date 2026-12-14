@@ -16,6 +16,10 @@ namespace ProyectoFinalBioquimia_G1.Controllers
         private const string MensajeErrorGenerico =
             "Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
 
+        private const string FiltroEnTramite = "tramite";
+        private const string FiltroTodos = "todos";
+
+
         private const int RolQuimico = 1;
         private const string EstadoBorrador = "Borrador";
         private const string EstadoDevuelto = "Devuelto";
@@ -49,7 +53,12 @@ namespace ProyectoFinalBioquimia_G1.Controllers
 
         // RF: Listar prototipos del químico.
         [HttpGet]
-        public ActionResult Index()
+        public ActionResult Index(
+    string estado,
+    int? idCategoria,
+    string buscar,
+    DateTime? desde,
+    DateTime? hasta)
         {
             if (!EsQuimico())
             {
@@ -59,14 +68,92 @@ namespace ProyectoFinalBioquimia_G1.Controllers
             int idQuimico = Convert.ToInt32(
                 Session["IdUsuarioSession"]);
 
+            // Por defecto se muestran los prototipos en trámite.
+            if (string.IsNullOrWhiteSpace(estado))
+            {
+                estado = FiltroEnTramite;
+            }
+
+            ViewBag.Estados = new SelectList(
+                new[]
+                {
+            new { Value = FiltroEnTramite, Text = "En trámite" },
+            new { Value = FiltroTodos, Text = "Todos" },
+            new { Value = "Borrador", Text = "Borrador" },
+            new { Value = "Enviado", Text = "Enviado" },
+            new { Value = "Devuelto", Text = "Devuelto" },
+            new { Value = "Aprobado", Text = "Aprobado" },
+            new { Value = "Cancelado", Text = "Cancelado" }
+                },
+                "Value",
+                "Text",
+                estado);
+
+            ViewBag.Buscar = buscar;
+            ViewBag.Desde = desde.HasValue ? desde.Value.ToString("yyyy-MM-dd") : null;
+            ViewBag.Hasta = hasta.HasValue ? hasta.Value.ToString("yyyy-MM-dd") : null;
+
             try
             {
                 using (var db = new BioquimiaDBEntities())
                 {
-                    var prototipos = db.TB_Prototipo
+                    var consulta = db.TB_Prototipo
                         .Include(p => p.TB_Categoria)
                         .Include(p => p.TB_EstadoPrototipo)
-                        .Where(p => p.IdQuimico == idQuimico)
+                        .Where(p => p.IdQuimico == idQuimico);
+
+                    if (estado == FiltroEnTramite)
+                    {
+                        var estadosTramite = new[] { "Borrador", "Enviado", "Devuelto" };
+
+                        consulta = consulta.Where(p =>
+                            estadosTramite.Contains(p.TB_EstadoPrototipo.NombreEstado));
+                    }
+                    else if (estado != FiltroTodos)
+                    {
+                        consulta = consulta.Where(p =>
+                            p.TB_EstadoPrototipo.NombreEstado == estado);
+                    }
+
+                    if (idCategoria.HasValue)
+                    {
+                        consulta = consulta.Where(p =>
+                            p.IdCategoria == idCategoria.Value);
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(buscar))
+                    {
+                        string texto = buscar.Trim();
+
+                        consulta = consulta.Where(p =>
+                            p.NombrePrototipo.Contains(texto));
+                    }
+
+                    if (desde.HasValue)
+                    {
+                        DateTime inicio = desde.Value.Date;
+
+                        consulta = consulta.Where(p =>
+                            p.FechaCreacion >= inicio);
+                    }
+
+                    if (hasta.HasValue)
+                    {
+                        DateTime fin = hasta.Value.Date.AddDays(1);
+
+                        consulta = consulta.Where(p =>
+                            p.FechaCreacion < fin);
+                    }
+
+                    ViewBag.Categorias = new SelectList(
+                        db.TB_Categoria
+                            .OrderBy(c => c.NombreCategoria)
+                            .ToList(),
+                        "IdCategoria",
+                        "NombreCategoria",
+                        idCategoria);
+
+                    var prototipos = consulta
                         .OrderByDescending(p =>
                             p.FechaModificacion ?? p.FechaCreacion)
                         .ToList();
@@ -85,7 +172,6 @@ namespace ProyectoFinalBioquimia_G1.Controllers
                 return View(new List<TB_Prototipo>());
             }
         }
-
         #endregion
 
 
@@ -405,6 +491,9 @@ namespace ProyectoFinalBioquimia_G1.Controllers
                         ViewBag.IngredientesActuales =
                             ConstruirIngredientesActuales(
                                 idsIngredientes, porcentajes);
+
+                        modelo.ComentarioGerente = prototipo.ComentarioGerente;
+                        modelo.ImagenRuta = prototipo.ImagenRuta;
 
                         return View(modelo);
                     }
