@@ -129,12 +129,7 @@
                                     <p>Empresas</p>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="@Url.Action("Crear", "Empresa")" class="nav-link">
-                                    <i class="nav-icon bi bi-building-add"></i>
-                                    <p>Nueva empresa</p>
-                                </a>
-                            </li>
+                           
 
                             <li class="nav-item">
                                 <a href="@Url.Action("Index", "Usuario")" class="nav-link">
@@ -142,24 +137,14 @@
                                     <p>Usuarios del sistema</p>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="@Url.Action("Crear", "Usuario")" class="nav-link">
-                                    <i class="nav-icon bi bi-person-plus"></i>
-                                    <p>Nuevo usuario</p>
-                                </a>
-                            </li>
+                            
                             <li class="nav-item">
                                 <a href="@Url.Action("Index", "EmpresaPrototipo")" class="nav-link">
                                     <i class="nav-icon bi bi-diagram-3"></i>
                                     <p>Empresas y prototipos</p>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="@Url.Action("Crear", "EmpresaPrototipo")" class="nav-link">
-                                    <i class="nav-icon bi bi-link-45deg"></i>
-                                    <p>Nueva relación</p>
-                                </a>
-                            </li>
+                            
                         }
 
 
@@ -197,16 +182,11 @@
                         <!-- QUIMICO  -->
                         @if (esQuimico)
                         {
+                            
                             <li class="nav-item">
-                                <a href="@Url.Action("Crear", "Ingrediente")" class="nav-link">
-                                    <i class="nav-icon bi bi-plus-circle"></i>
-                                    <p>Nuevo ingrediente</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="@Url.Action("Crear", "TipoPrueba")" class="nav-link">
+                                <a href="@Url.Action("Index", "TipoPrueba")" class="nav-link">
                                     <i class="nav-icon bi bi-plus-square"></i>
-                                    <p>Nuevo tipo de prueba</p>
+                                    <p>Tipos de prueba</p>
                                 </a>
                             </li>
 

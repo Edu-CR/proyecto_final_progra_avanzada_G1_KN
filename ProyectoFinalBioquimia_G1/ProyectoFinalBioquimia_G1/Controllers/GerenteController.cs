@@ -19,23 +19,7 @@ namespace ProyectoFinalBioquimia_G1.Controllers
         // Verifica que exista una sesión válida, usuario activo y gerente.
         private bool EsGerente()
         {
-            if (Session["IdUsuarioSession"] == null ||
-                Session["RolUsuarioSession"] == null ||
-                Session["EstadoUsuarioSession"] == null)
-            {
-                return false;
-            }
-
-            int idUsuario;
-            int idRol;
-            bool estadoUsuario;
-
-            return int.TryParse(Convert.ToString(Session["IdUsuarioSession"]), out idUsuario)
-                   && int.TryParse(Convert.ToString(Session["RolUsuarioSession"]), out idRol)
-                   && bool.TryParse(Convert.ToString(Session["EstadoUsuarioSession"]), out estadoUsuario)
-                   && idUsuario > 0
-                   && idRol == 2
-                   && estadoUsuario;
+            return AutorizacionService.EsGerente(Session);
         }
 
         // RF-12: Dashboard del gerente.

@@ -16,27 +16,10 @@ namespace ProyectoFinalBioquimia_G1.Controllers
         private const string MensajeErrorGenerico =
             "Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
 
-        // Verifica que exista una sesión valida, usuario activo y rol autorizado.
-        // Permite gerente (2) y químico (1).
+        // Verifica que exista una sesión válida, usuario activo y rol autorizado (gerente o químico).
         private bool TieneAcceso()
         {
-            if (Session["IdUsuarioSession"] == null ||
-                Session["RolUsuarioSession"] == null ||
-                Session["EstadoUsuarioSession"] == null)
-            {
-                return false;
-            }
-
-            int idUsuario;
-            int idRol;
-            bool estadoUsuario;
-
-            return int.TryParse(Convert.ToString(Session["IdUsuarioSession"]), out idUsuario)
-                   && int.TryParse(Convert.ToString(Session["RolUsuarioSession"]), out idRol)
-                   && bool.TryParse(Convert.ToString(Session["EstadoUsuarioSession"]), out estadoUsuario)
-                   && idUsuario > 0
-                   && (idRol == 1 || idRol == 2)
-                   && estadoUsuario;
+            return AutorizacionService.EsQuimicoOGerente(Session);
         }
 
         #region Ver histórico de prototipos

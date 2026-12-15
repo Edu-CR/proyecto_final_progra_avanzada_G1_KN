@@ -13,78 +13,29 @@ namespace ProyectoFinalBioquimia_G1.Controllers
     // Gerente: solamente consulta el catálogo.
     public class IngredienteController : Controller
     {
-        private const string MensajeErrorGenerico =
-            "Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
-
-        private const int RolQuimico = 1;
-        private const int RolGerente = 2;
+        private const string MensajeErrorGenerico = "Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
 
         private static readonly string[] UnidadesPermitidas = { "kg", "litro" };
 
         #region Validación de sesión y permisos
 
-        // Verifica que exista una sesión válida, usuario activo y químico.
         private bool EsQuimico()
         {
-            if (Session["IdUsuarioSession"] == null ||
-                Session["RolUsuarioSession"] == null ||
-                Session["EstadoUsuarioSession"] == null)
-            {
-                return false;
-            }
-
-            int idUsuario;
-            int idRol;
-            bool estadoUsuario;
-
-            return int.TryParse(Convert.ToString(Session["IdUsuarioSession"]), out idUsuario)
-                   && int.TryParse(Convert.ToString(Session["RolUsuarioSession"]), out idRol)
-                   && bool.TryParse(Convert.ToString(Session["EstadoUsuarioSession"]), out estadoUsuario)
-                   && idUsuario > 0
-                   && idRol == RolQuimico
-                   && estadoUsuario;
+            return AutorizacionService.EsQuimico(Session);
         }
 
-        // Verifica que exista una sesión válida, usuario activo y gerente.
         private bool EsGerente()
         {
-            if (Session["IdUsuarioSession"] == null ||
-                Session["RolUsuarioSession"] == null ||
-                Session["EstadoUsuarioSession"] == null)
-            {
-                return false;
-            }
-
-            int idUsuario;
-            int idRol;
-            bool estadoUsuario;
-
-            return int.TryParse(Convert.ToString(Session["IdUsuarioSession"]), out idUsuario)
-                   && int.TryParse(Convert.ToString(Session["RolUsuarioSession"]), out idRol)
-                   && bool.TryParse(Convert.ToString(Session["EstadoUsuarioSession"]), out estadoUsuario)
-                   && idUsuario > 0
-                   && idRol == RolGerente
-                   && estadoUsuario;
+            return AutorizacionService.EsGerente(Session);
         }
 
-        // Verifica que exista una sesión iniciada y que el usuario esté activo.
         private bool TieneSesionActiva()
         {
-            if (Session["IdUsuarioSession"] == null ||
-                Session["RolUsuarioSession"] == null ||
-                Session["EstadoUsuarioSession"] == null)
-            {
-                return false;
-            }
-
-            int idUsuario;
-            bool estadoUsuario;
-
-            return int.TryParse(Convert.ToString(Session["IdUsuarioSession"]), out idUsuario)
-                   && bool.TryParse(Convert.ToString(Session["EstadoUsuarioSession"]), out estadoUsuario)
-                   && idUsuario > 0
-                   && estadoUsuario;
+            return AutorizacionService.TieneSesionActiva(Session);
         }
+
+
+
 
         // Controla los permisos antes de ejecutar cualquier acción.
         // Index: permitido para químico y gerente.

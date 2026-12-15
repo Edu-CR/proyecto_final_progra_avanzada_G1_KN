@@ -12,8 +12,7 @@ namespace ProyectoFinalBioquimia_G1.Controllers
 {
     public class RegistroRegulatorioController : Controller
     {
-        private const int RolQuimico = 1;
-        private const int RolGerente = 2;
+
 
         private const string MensajeErrorGenerico =
             "Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
@@ -22,28 +21,12 @@ namespace ProyectoFinalBioquimia_G1.Controllers
 
         private bool TieneAcceso()
         {
-            int idUsuario;
-            int idRol;
-            bool estadoUsuario;
-
-            return int.TryParse(
-                       Convert.ToString(Session["IdUsuarioSession"]),
-                       out idUsuario)
-                   && int.TryParse(
-                       Convert.ToString(Session["RolUsuarioSession"]),
-                       out idRol)
-                   && bool.TryParse(
-                       Convert.ToString(Session["EstadoUsuarioSession"]),
-                       out estadoUsuario)
-                   && idUsuario > 0
-                   && estadoUsuario
-                   && (idRol == RolQuimico || idRol == RolGerente);
+            return AutorizacionService.EsQuimicoOGerente(Session);
         }
 
         private bool EsQuimico()
         {
-            return TieneAcceso()
-                && Convert.ToInt32(Session["RolUsuarioSession"]) == RolQuimico;
+            return AutorizacionService.EsQuimico(Session);
         }
 
         private bool PuedeModificar(TB_Prototipo prototipo)

@@ -14,28 +14,12 @@ namespace ProyectoFinalBioquimia_G1.Controllers
     // (Borrador, Enviado o Devuelto) y la última justificación del gerente.
     public class TramiteController : Controller
     {
-        private const string MensajeErrorGenerico =
-            "Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
+        private const string MensajeErrorGenerico = "Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
 
+        // Verifica que exista una sesión válida, usuario activo y químico.
         private bool EsQuimico()
         {
-            if (Session["IdUsuarioSession"] == null ||
-                Session["RolUsuarioSession"] == null ||
-                Session["EstadoUsuarioSession"] == null)
-            {
-                return false;
-            }
-
-            int idUsuario;
-            int idRol;
-            bool estadoUsuario;
-
-            return int.TryParse(Convert.ToString(Session["IdUsuarioSession"]), out idUsuario)
-                   && int.TryParse(Convert.ToString(Session["RolUsuarioSession"]), out idRol)
-                   && bool.TryParse(Convert.ToString(Session["EstadoUsuarioSession"]), out estadoUsuario)
-                   && idUsuario > 0
-                   && idRol == 1
-                   && estadoUsuario;
+            return AutorizacionService.EsQuimico(Session);
         }
 
         [HttpGet]

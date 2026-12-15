@@ -16,94 +16,25 @@ namespace ProyectoFinalBioquimia_G1.Controllers
         private const string MensajeErrorGenerico =
             "Ocurrió un error inesperado. Intente de nuevo o contacte al administrador.";
 
-        private const int RolQuimico = 1;
-        private const int RolGerente = 2;
+
 
         // Límite de la columna decimal(10,2) de TB_TipoPrueba.
         private const decimal LimiteDecimal = 99999999.99m;
 
-        #region Validación de sesión y permisos
-
         private bool EsQuimico()
         {
-            return TieneRol(RolQuimico);
+            return AutorizacionService.EsQuimico(Session);
         }
 
         private bool EsGerente()
         {
-            return TieneRol(RolGerente);
+            return AutorizacionService.EsGerente(Session);
         }
 
-        // Verifica sesión válida, usuario activo y el rol esperado.
-        private bool TieneRol(int rolEsperado)
-        {
-            if (Session["IdUsuarioSession"] == null ||
-                Session["RolUsuarioSession"] == null ||
-                Session["EstadoUsuarioSession"] == null)
-            {
-                return false;
-            }
-
-            int idUsuario;
-            int idRol;
-            bool estadoUsuario;
-
-            return int.TryParse(Convert.ToString(Session["IdUsuarioSession"]), out idUsuario)
-                   && int.TryParse(Convert.ToString(Session["RolUsuarioSession"]), out idRol)
-                   && bool.TryParse(Convert.ToString(Session["EstadoUsuarioSession"]), out estadoUsuario)
-                   && idUsuario > 0
-                   && idRol == rolEsperado
-                   && estadoUsuario;
-        }
-
-        // Verifica que exista una sesión iniciada y que el usuario esté activo.
         private bool TieneSesionActiva()
         {
-            if (Session["IdUsuarioSession"] == null ||
-                Session["RolUsuarioSession"] == null ||
-                Session["EstadoUsuarioSession"] == null)
-            {
-                return false;
-            }
-
-            int idUsuario;
-            bool estadoUsuario;
-
-            return int.TryParse(Convert.ToString(Session["IdUsuarioSession"]), out idUsuario)
-                   && bool.TryParse(Convert.ToString(Session["EstadoUsuarioSession"]), out estadoUsuario)
-                   && idUsuario > 0
-                   && estadoUsuario;
+            return AutorizacionService.TieneSesionActiva(Session);
         }
-
-        // Index: permitido para químico y gerente. Resto de acciones: solo químico.
-        protected override void OnActionExecuting(ActionExecutingContext filterContext)
-        {
-            base.OnActionExecuting(filterContext);
-
-            if (filterContext.Result != null)
-                return;
-
-            if (!TieneSesionActiva())
-            {
-                filterContext.Result = RedirectToAction("Login", "Auth");
-                return;
-            }
-
-            string accion = filterContext.ActionDescriptor.ActionName;
-
-            bool permitido = string.Equals(
-                accion, "Index", StringComparison.OrdinalIgnoreCase)
-                ? (EsQuimico() || EsGerente())
-                : EsQuimico();
-
-            if (!permitido)
-            {
-                filterContext.Result = RedirectToAction("Error404", "Error");
-                return;
-            }
-        }
-
-        #endregion
 
         #region Ver tipos de prueba
 
