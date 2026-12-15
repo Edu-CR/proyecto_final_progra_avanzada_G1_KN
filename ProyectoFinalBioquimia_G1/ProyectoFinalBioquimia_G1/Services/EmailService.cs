@@ -9,8 +9,8 @@ namespace ProyectoFinalBioquimia_G1.Services
     {
         public async Task EnviarCorreo(string para, string asunto, string html)
         {
-            var cuentaCorreo = "xxxx@gmail.com";
-            var contrasenaCorreo = "xx xxx x xxx";
+            var cuentaCorreo = "zelayompa@gmail.com";
+            var contrasenaCorreo = "ohra lbli dhbc figt";
 
             if (string.IsNullOrEmpty(contrasenaCorreo))
                 return;

@@ -30,11 +30,13 @@
         </div>
     }
 
-    @Html.ValidationSummary(
+    @if (!ViewData.ModelState.IsValid)
+    {
+        @Html.ValidationSummary(
             false,
             "",
-            new { @class = "alert alert-danger" }
-        )
+            new { @class = "alert alert-danger" })
+    }
 
     <div class="card shadow-sm">
         <div class="card-header">

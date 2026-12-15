@@ -40,10 +40,13 @@
         @* TO DO para la entrega final: Revisar el cuadro de alerta roja que aparece vacio al ingresar
             a la vista de creación de prototipos. Investigar su origen y corregir
             su comportamiento para la entrega final. *@
-        @Html.ValidationSummary(
-            false,
-            "",
-            new { @class = "alert alert-danger" })
+        if (!ViewData.ModelState.IsValid)
+        {
+            @Html.ValidationSummary(
+                false,
+                "",
+                new { @class = "alert alert-danger" })
+        }
 
         <div class="mb-3">
             @Html.LabelFor(m => m.NombrePrototipo, "Nombre del prototipo", new { @class = "form-label fw-semibold" })
